@@ -1,0 +1,348 @@
+import React, { useState, useMemo } from 'react';
+
+// --- Icon Components (Extracted exactly from provided HTML) ---
+const TicketIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"></path>
+  </svg>
+);
+
+const SignOutIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
+    <path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"></path>
+  </svg>
+);
+
+const WarningCircleIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"></path>
+  </svg>
+);
+
+const ClockCcwIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z"></path>
+  </svg>
+);
+
+const CheckCircleIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path>
+  </svg>
+);
+
+const ArrowUpIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"></path>
+  </svg>
+);
+
+const SearchIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" className={className}>
+    <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256">
+    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"></path>
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256">
+    <path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"></path>
+  </svg>
+);
+
+// --- Mock Data ---
+const MOCK_TICKETS = [
+  {
+    id: '6a1557fa28938b49be038e6a',
+    title: 'TEST_Ticket',
+    category: 'Bug',
+    customerName: 'Test Customer',
+    status: 'in_progress',
+    statusLabel: 'in progress',
+    priority: 'low',
+    timeLogged: '45m',
+    createdAt: 'May 26, 2026',
+  },
+  {
+    id: 'b8394kd93kd93kd93k',
+    title: 'Cannot access dashboard',
+    category: 'Authentication',
+    customerName: 'Acme Corp',
+    status: 'open',
+    statusLabel: 'open',
+    priority: 'high',
+    timeLogged: '0m',
+    createdAt: 'May 26, 2026',
+  },
+  {
+    id: 'c9405le04le04le04l',
+    title: 'Billing update requested',
+    category: 'Account',
+    customerName: 'Jane Doe',
+    status: 'resolved',
+    statusLabel: 'resolved',
+    priority: 'medium',
+    timeLogged: '1h 15m',
+    createdAt: 'May 25, 2026',
+  }
+];
+
+// --- Sub-components ---
+const StatCard = ({ label, value, icon: Icon, valueClass = "text-3xl font-medium tracking-tighter text-[#0F172A]" }) => (
+  <div className="bg-white p-4 rounded-lg border border-[#E2E8F0] hover:shadow-sm transition-shadow duration-200">
+    <div className="flex items-start justify-between mb-3">
+      <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">
+        {label}
+      </span>
+      {Icon}
+    </div>
+    <div className={valueClass}>
+      {value}
+    </div>
+  </div>
+);
+
+// --- Main Application ---
+export default function App() {
+  const [tickets, setTickets] = useState(MOCK_TICKETS);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
+
+  // Filter logic
+  const filteredTickets = useMemo(() => {
+    return tickets.filter(ticket => {
+      const matchesSearch = ticket.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            ticket.customerName.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesStatus = statusFilter === '' || ticket.status === statusFilter;
+      const matchesPriority = priorityFilter === '' || ticket.priority === priorityFilter;
+      return matchesSearch && matchesStatus && matchesPriority;
+    });
+  }, [tickets, searchQuery, statusFilter, priorityFilter]);
+
+  // Derived Stats
+  const stats = useMemo(() => {
+    const total = tickets.length;
+    const open = tickets.filter(t => t.status === 'open').length;
+    const inProgress = tickets.filter(t => t.status === 'in_progress').length;
+    const resolved = tickets.filter(t => t.status === 'resolved').length;
+    const highPriorityOpen = tickets.filter(t => t.priority === 'high' && t.status !== 'resolved' && t.status !== 'closed').length;
+    
+    return { total, open, inProgress, resolved, highPriorityOpen };
+  }, [tickets]);
+
+  // Styling helpers
+  const getStatusStyle = (status) => {
+    switch(status) {
+      case 'in_progress': return { backgroundColor: 'rgb(219, 234, 254)', color: 'rgb(30, 64, 175)' }; // Blue
+      case 'open': return { backgroundColor: 'rgb(254, 243, 199)', color: 'rgb(146, 64, 14)' }; // Yellow
+      case 'resolved': return { backgroundColor: 'rgb(220, 252, 231)', color: 'rgb(22, 101, 52)' }; // Green
+      default: return { backgroundColor: 'rgb(241, 245, 249)', color: 'rgb(71, 85, 105)' }; // Slate
+    }
+  };
+
+  const getPriorityColor = (priority) => {
+    switch(priority) {
+      case 'low': return 'rgb(52, 199, 89)'; // Green
+      case 'medium': return 'rgb(245, 158, 11)'; // Amber
+      case 'high': return 'rgb(255, 59, 48)'; // Red
+      default: return 'rgb(148, 163, 184)'; // Slate
+    }
+  };
+
+  return (
+    <>
+      {/* Inject custom fonts from the original HTML to ensure perfect fidelity */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        body { font-family: 'IBM Plex Sans', sans-serif; background-color: #F8FAFC; margin: 0; }
+        .font-work-sans { font-family: 'Work Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+      `}</style>
+
+      <div className="min-h-screen bg-[#F8FAFC]">
+        {/* Header */}
+        <header className="bg-white border-b border-[#E2E8F0] sticky top-0 z-40">
+          <div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <TicketIcon className="text-[#0047FF]" />
+              <div>
+                <h1 className="text-xl font-semibold text-[#0F172A] font-work-sans">Support Tracker</h1>
+                <p className="text-xs text-[#64748B]">Welcome, <span>hussain jeeran wala</span></p>
+              </div>
+            </div>
+            <button className="flex items-center gap-2 px-4 py-2 text-sm text-[#64748B] hover:text-[#0F172A] transition-colors duration-200">
+              <SignOutIcon />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="max-w-7xl mx-auto px-8 py-8">
+          
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard 
+              label="Total Tickets" 
+              value={stats.total} 
+              icon={<WarningCircleIcon className="text-[#64748B]" />} 
+            />
+            <StatCard 
+              label="Open" 
+              value={stats.open} 
+              icon={<WarningCircleIcon className="text-[#FF3B30]" />} 
+            />
+            <StatCard 
+              label="In Progress" 
+              value={stats.inProgress} 
+              icon={<ClockCcwIcon className="text-[#007AFF]" />} 
+            />
+            <StatCard 
+              label="Resolved" 
+              value={stats.resolved} 
+              icon={<CheckCircleIcon className="text-[#34C759]" />} 
+            />
+            <StatCard 
+              label="Avg Resolution" 
+              value="0h" 
+              icon={<ClockCcwIcon className="text-[#64748B]" />} 
+              valueClass="text-3xl font-medium tracking-tighter text-[#0F172A] font-mono"
+            />
+            <StatCard 
+              label="Resolved Today" 
+              value={0} 
+              icon={<CheckCircleIcon className="text-[#34C759]" />} 
+            />
+            <StatCard 
+              label="High Priority Open" 
+              value={stats.highPriorityOpen} 
+              icon={<ArrowUpIcon className="text-[#FF3B30]" />} 
+            />
+          </div>
+
+          {/* Support Tickets Section */}
+          <div className="mt-8 bg-white rounded-lg border border-[#E2E8F0]">
+            
+            {/* Toolbar */}
+            <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+              <div>
+                <h2 className="text-lg font-medium text-[#0F172A] font-work-sans">Support Tickets</h2>
+                <p className="text-xs text-[#64748B] mt-1"><span>{filteredTickets.length}</span> tickets</p>
+              </div>
+              
+              <div className="flex flex-wrap gap-3 w-full sm:w-auto">
+                <div className="relative flex-1 sm:flex-initial">
+                  <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
+                  <input 
+                    placeholder="Search tickets..." 
+                    className="pl-10 pr-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0047FF]/20 focus:border-[#0047FF] w-full sm:w-64" 
+                    type="text" 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+                
+                <select 
+                  className="px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0047FF]/20 focus:border-[#0047FF]"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="">All Status</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+                
+                <select 
+                  className="px-3 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#0047FF]/20 focus:border-[#0047FF]"
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                >
+                  <option value="">All Priority</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                
+                <button className="flex items-center gap-2 px-4 py-2 bg-[#0047FF] text-white rounded-md text-sm font-medium hover:bg-[#0038CC] transition-colors duration-200">
+                  <PlusIcon />
+                  <span>New Ticket</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Title</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Customer</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Priority</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Time Logged</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-[#64748B]">Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredTickets.map(ticket => (
+                    <tr key={ticket.id} className="border-b border-[#E2E8F0] hover:bg-slate-50 cursor-pointer transition-colors duration-150">
+                      <td className="px-4 py-3">
+                        <div className="text-sm font-medium text-[#0F172A]">{ticket.title}</div>
+                        <div className="text-xs text-[#64748B] mt-0.5">{ticket.category}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="text-sm text-[#475569]">{ticket.customerName}</div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span 
+                          className="inline-block px-2 py-1 rounded-full text-xs font-semibold" 
+                          style={getStatusStyle(ticket.status)}
+                        >
+                          {ticket.statusLabel}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <div 
+                            className="w-2 h-2 rounded-full" 
+                            style={{ backgroundColor: getPriorityColor(ticket.priority) }}
+                          ></div>
+                          <span className="text-sm text-[#475569] capitalize">{ticket.priority}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5 text-sm text-[#475569] font-mono">
+                          <ClockIcon />
+                          <span>{ticket.timeLogged}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-[#64748B]">
+                        {ticket.createdAt}
+                      </td>
+                    </tr>
+                  ))}
+                  
+                  {filteredTickets.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-8 text-center text-[#64748B] text-sm">
+                        No tickets found matching your criteria.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
